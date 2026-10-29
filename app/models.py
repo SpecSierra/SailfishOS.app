@@ -494,9 +494,10 @@ class DataManager:
         return [r for r in reports if r.get('user_id') == user_id]
 
     @classmethod
-    def get_app_rating_from_reports(cls, app_id):
+    def get_app_rating_from_reports(cls, app_id, reports=None):
         """Calculate average rating from community reports."""
-        reports = cls.get_reports_for_app(app_id)
+        if reports is None:
+            reports = cls.get_reports_for_app(app_id)
         if not reports:
             return 0, 0  # rating, count
 
@@ -508,9 +509,10 @@ class DataManager:
         return round(avg, 1), len(reports)
 
     @classmethod
-    def get_app_status_from_reports(cls, app_id):
+    def get_app_status_from_reports(cls, app_id, reports=None):
         """Determine android support status from community reports (legacy)."""
-        reports = cls.get_reports_for_app(app_id)
+        if reports is None:
+            reports = cls.get_reports_for_app(app_id)
         if not reports:
             return None
 
@@ -530,7 +532,7 @@ class DataManager:
         return max(known_statuses, key=known_statuses.get)
 
     @classmethod
-    def get_app_ratings_by_platform(cls, app_id):
+    def get_app_ratings_by_platform(cls, app_id, reports=None):
         """
         Calculate compatibility ratings from community reports grouped by platform.
         Returns dict with 'android', 'native', 'browser' keys, each containing:
@@ -538,7 +540,8 @@ class DataManager:
         - count: number of reports
         - works_count: breakdown of yes/partial/no counts
         """
-        reports = cls.get_reports_for_app(app_id)
+        if reports is None:
+            reports = cls.get_reports_for_app(app_id)
 
         result = {
             'android': {'status': None, 'count': 0, 'works_count': {'yes': 0, 'partial': 0, 'no': 0}},
@@ -594,6 +597,14 @@ class DataManager:
     def get_reports(cls):
         data = cls._load_json(current_app.config['REPORTS_JSON'])
         return data.get('reports', [])
+
+    @classmethod
+    def get_reports_by_app(cls):
+        """Load reports once and group them by app_id."""
+        grouped = {}
+        for r in cls.get_reports():
+            grouped.setdefault(r.get('app_id'), []).append(r)
+        return grouped
 
     @classmethod
     def get_reports_for_app(cls, app_id):

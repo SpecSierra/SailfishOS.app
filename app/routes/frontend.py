@@ -66,9 +66,12 @@ def index():
 
     # Sort apps. When searching, relevance dominates; otherwise fall back to
     # the default ordering: has native app, has rating, rating quality, name.
+    # Load reports.json once instead of once per app
+    reports_by_app = DataManager.get_reports_by_app()
     ratings_map = {}
     for app in filtered_apps:
-        rating, count = DataManager.get_app_rating_from_reports(app['id'])
+        rating, count = DataManager.get_app_rating_from_reports(
+            app['id'], reports_by_app.get(app['id'], []))
         ratings_map[app['id']] = {'rating': rating, 'count': count}
 
     def sort_key(app):
@@ -98,8 +101,9 @@ def index():
         rating_info = ratings_map.get(app['id'])
         rating = rating_info['rating'] if rating_info else 0
         count = rating_info['count'] if rating_info else 0
-        community_status = DataManager.get_app_status_from_reports(app['id'])
-        platform_ratings = DataManager.get_app_ratings_by_platform(app['id'])
+        app_reports = reports_by_app.get(app['id'], [])
+        community_status = DataManager.get_app_status_from_reports(app['id'], app_reports)
+        platform_ratings = DataManager.get_app_ratings_by_platform(app['id'], app_reports)
         app_ratings[app['id']] = {
             'rating': rating,
             'count': count,
@@ -147,9 +151,9 @@ def app_detail(app_id):
     reports = DataManager.get_reports_for_app(app_id)
 
     # Calculate rating from community reports
-    community_rating, report_count = DataManager.get_app_rating_from_reports(app_id)
-    community_status = DataManager.get_app_status_from_reports(app_id)
-    platform_ratings = DataManager.get_app_ratings_by_platform(app_id)
+    community_rating, report_count = DataManager.get_app_rating_from_reports(app_id, reports)
+    community_status = DataManager.get_app_status_from_reports(app_id, reports)
+    platform_ratings = DataManager.get_app_ratings_by_platform(app_id, reports)
 
     if form.validate_on_submit():
         # Verify hCaptcha
