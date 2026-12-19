@@ -126,6 +126,7 @@ SUPPORTED_DEVICES = [
     # Currently supported devices
     ('Jolla Phone 2', 'Jolla Phone 2'),
     ('Jolla C2', 'Jolla C2'),
+    ('Commodore Callback 8020', 'Commodore Callback 8020'),
     ('Xperia 10 V', 'Xperia 10 V'),
     ('Xperia 10 IV', 'Xperia 10 IV'),
     ('Xperia 10 III', 'Xperia 10 III'),
