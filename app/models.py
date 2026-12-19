@@ -612,6 +612,11 @@ class DataManager:
         return [r for r in reports if r.get('app_id') == app_id]
 
     @classmethod
+    def get_reports_for_app_desc(cls, app_id):
+        reports = cls.get_reports_for_app(app_id)
+        return sorted(reports, key=lambda r: r.get('created_at', ''), reverse=True)
+
+    @classmethod
     def save_reports(cls, reports):
         cls._save_json(current_app.config['REPORTS_JSON'], {'reports': reports})
 
