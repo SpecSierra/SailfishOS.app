@@ -148,7 +148,7 @@ def app_detail(app_id):
             native_app_choices.append((name, name))
     native_app_choices.append(('custom', 'Custom...'))
     form.native_app.choices = native_app_choices
-    reports = DataManager.get_reports_for_app(app_id)
+    reports = DataManager.get_reports_for_app_desc(app_id)
 
     # Calculate rating from community reports
     community_rating, report_count = DataManager.get_app_rating_from_reports(app_id, reports)
